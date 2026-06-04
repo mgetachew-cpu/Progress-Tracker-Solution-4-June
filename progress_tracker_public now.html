@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Progress Tracking Solution — OCS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --green: #0F6E56; --green-light: #E1F5EE;
+    --blue: #185FA5; --blue-light: #E6F1FB;
+    --amber: #854F0B; --amber-light: #FAEEDA;
+    --delivery: #3B6D11; --delivery-light: #EAF3DE;
+    --border: #E2E6EA; --border-light: #EEF0F3;
+    --bg: #F7F8FA; --bg-card: #FFFFFF;
+    --text: #1A1F2E; --text-secondary: #6B7280; --text-tertiary: #9CA3AF;
+    --radius-sm: 6px; --radius-md: 8px; --radius-lg: 12px;
+  }
+  body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 2rem; font-size: 14px; line-height: 1.5; }
+  .container { max-width: 1100px; margin: 0 auto; }
+  header { margin-bottom: 2rem; }
+  header h1 { font-size: 20px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  header p { font-size: 13px; color: var(--text-secondary); }
+  .tabs { display: flex; gap: 4px; border-bottom: 1.5px solid var(--border); margin-bottom: 1.5rem; }
+  .tab { padding: 9px 18px; font-size: 13px; font-weight: 500; border: 1.5px solid transparent; border-bottom: none; border-radius: var(--radius-sm) var(--radius-sm) 0 0; cursor: pointer; color: var(--text-secondary); background: transparent; transition: color .15s; }
+  .tab:hover { color: var(--text); }
+  .tab.active { background: var(--bg-card); border-color: var(--border); color: var(--text); border-bottom: 1.5px solid var(--bg-card); margin-bottom: -1.5px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .gst-box { border: 1px solid var(--border); border-left: 3px solid var(--green); border-radius: 0 var(--radius-md) var(--radius-md) 0; padding: 12px 16px; margin-bottom: 1.5rem; background: var(--green-light); font-size: 12px; color: var(--text-secondary); line-height: 1.7; }
+  .gst-box strong { color: var(--text); }
+  .phase-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 1.5rem; }
+  .phase { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; background: var(--bg-card); }
+  .ph { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 4px; }
+  .pt { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .pi { font-size: 11px; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.5; }
+  .card { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px 11px; margin-bottom: 7px; background: var(--bg); font-size: 12px; }
+  .card:last-child { margin-bottom: 0; }
+  .cl { font-weight: 500; color: var(--text); line-height: 1.4; margin-bottom: 3px; }
+  .co { font-size: 11px; color: var(--text-secondary); }
+  .pill { display: inline-block; font-size: 10px; font-weight: 500; padding: 2px 8px; border-radius: 20px; margin-bottom: 6px; }
+  .pa { background: var(--green-light); color: var(--green); }
+  .pc { background: var(--blue-light); color: var(--blue); }
+  .pd { background: var(--delivery-light); color: var(--delivery); }
+  .stitle { font-size: 13px; font-weight: 600; color: var(--text); margin: 1.5rem 0 .75rem; display: flex; align-items: center; gap: 8px; }
+  .msl { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: .75rem 1.25rem; background: var(--bg-card); }
+  .msr { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--border-light); }
+  .msr:last-child { border-bottom: none; }
+  .msd { min-width: 68px; font-size: 11px; color: var(--text-secondary); padding-top: 2px; }
+  .msdot { width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+  .msdot.act { background: #378ADD; }
+  .msdot.pen { background: #fff; border: 2px solid var(--border); }
+  .mt { font-size: 13px; font-weight: 500; color: var(--text); }
+  .md { font-size: 12px; color: var(--text-secondary); margin-top: 2px; line-height: 1.5; }
+  .mvp-box { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem 1.5rem; background: var(--bg-card); margin-bottom: 1.5rem; }
+  .mvp-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--green); margin-bottom: 8px; }
+  .mvp-text { font-size: 14px; color: var(--text); line-height: 1.8; }
+  .feat-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 1.5rem; }
+  .feat-card { border: 1px solid var(--border); border-left: 3px solid var(--green); border-radius: var(--radius-md); padding: 11px 13px; background: var(--bg-card); }
+  .feat-title { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .feat-desc { font-size: 11px; color: var(--text-secondary); line-height: 1.6; }
+  .req-list { border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; background: var(--bg-card); }
+  .req-hdr { padding: 8px 14px; background: var(--bg); border-bottom: 1px solid var(--border); font-size: 10px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .06em; display: grid; grid-template-columns: 1fr 160px; gap: 12px; }
+  .req-row { padding: 10px 14px; border-bottom: 1px solid var(--border-light); display: grid; grid-template-columns: 1fr 160px; gap: 12px; align-items: start; font-size: 12px; }
+  .req-row:last-child { border-bottom: none; }
+  .req-title { font-weight: 500; color: var(--text); margin-bottom: 3px; }
+  .req-desc { font-size: 11px; color: var(--text-secondary); line-height: 1.5; }
+  .badge { display: inline-block; font-size: 10px; font-weight: 500; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+  .b-pending { background: var(--amber-light); color: var(--amber); }
+  .b-pending { background: var(--border-light); color: var(--text-secondary); }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>Progress Tracking Solution</h1>
+    <p>Office of the Chief Scientist &middot; Performance &amp; Results Hub &middot; Updated 4 June 2026</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="go('sch',this)">Delivery schedule</button>
+    <button class="tab" onclick="go('req',this)">MVP &amp; requested features</button>
+  </div>
+
+  <div id="panel-sch" class="panel active">
+    <div class="gst-box">
+      <strong>GST decision, Addis Ababa, 24 April 2026:</strong> P/A performance against theories of change will inform internal allocation of W1/2 funds across Areas of Work, Centers, and deliverables, starting in 2026 for 2027 and beyond. Available data as of <strong>30 September 2026</strong> will be shared with GST and GLT prior to W1 allocation decisions for 2027.
+    </div>
+
+    <div class="phase-grid">
+      <div class="phase" style="border-top:3px solid #0F6E56">
+        <div class="ph" style="color:#0F6E56">Phase 1</div>
+        <div class="pt">Align &amp; Learn</div>
+        <div class="pi">5 June + week of 8 June</div>
+        <div class="card"><div class="pill pa">Align</div><div class="cl">Kickoff with P/A &amp; Center stakeholders</div><div class="co">5 June</div></div>
+        <div class="card"><div class="pill pa">Align</div><div class="cl">Walk live prototype; agree goals &amp; success criteria</div><div class="co">What "good" looks like for each P/A</div></div>
+        <div class="card"><div class="pill pa">Align</div><div class="cl">Study existing P/A-specific solutions; borrow what works</div></div>
+      </div>
+      <div class="phase" style="border-top:3px solid #185FA5">
+        <div class="ph" style="color:#185FA5">Phase 2</div>
+        <div class="pt">Co-design the core</div>
+        <div class="pi">Weeks of 15, 22, 29 June</div>
+        <div class="card"><div class="pill pc">15 Jun</div><div class="cl">Evidence capture against ToC &amp; PORB</div><div class="co">Drag-and-drop mapped to deliverables</div></div>
+        <div class="card"><div class="pill pc">22 Jun</div><div class="cl">AI screening &amp; the human validation experience</div><div class="co">Where AI helps, where a person decides</div></div>
+        <div class="card"><div class="pill pc">29 Jun</div><div class="cl">Progress report generation &amp; data export</div><div class="co">Shape the outputs P/As actually need</div></div>
+        <div class="card"><div class="pill pc">29 Jun</div><div class="cl">Agree standardised vs bespoke split</div><div class="co">One core, room for P/A-specific features</div></div>
+      </div>
+      <div class="phase" style="border-top:3px solid #3B6D11">
+        <div class="ph" style="color:#3B6D11">Phase 3</div>
+        <div class="pt">Delivery &amp; Use</div>
+        <div class="pi">July</div>
+        <div class="card"><div class="pill pd">Delivery</div><div class="cl">Functional MVP live — P/As start tracking</div><div class="co">Use optional in 2026</div></div>
+        <div class="card"><div class="pill pd">Delivery</div><div class="cl">Iterate on stakeholder feedback; tighten flows</div></div>
+        <div class="card"><div class="pill pd">29 Jul</div><div class="cl">Summaries of Programs'/Accelerators' reviews of ongoing work in terms of strategic alignment and performance completed and shared</div></div>
+      </div>
+    </div>
+
+    <div class="stitle">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0F6E56" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+      Milestones
+    </div>
+    <div class="msl">
+      <div class="msr"><div class="msd">5 Jun</div><div class="msdot act"></div><div><div class="mt">Kickoff with P/A &amp; Center stakeholders</div></div></div>
+      <div class="msr"><div class="msd">8 Jun</div><div class="msdot act"></div><div><div class="mt">Align &amp; Learn continues</div><div class="md">Walk live prototype; agree goals &amp; success criteria; study existing P/A solutions.</div></div></div>
+      <div class="msr"><div class="msd">15 Jun</div><div class="msdot pen"></div><div><div class="mt">Co-design session 1 — evidence capture against ToC &amp; PORB</div></div></div>
+      <div class="msr"><div class="msd">22 Jun</div><div class="msdot pen"></div><div><div class="mt">Co-design session 2 — AI screening &amp; human validation</div></div></div>
+      <div class="msr"><div class="msd">29 Jun</div><div class="msdot pen"></div><div><div class="mt">Co-design session 3 — report generation, data export, standardised/bespoke split agreed</div></div></div>
+      <div class="msr"><div class="msd">July</div><div class="msdot pen"></div><div><div class="mt">MVP live</div><div class="md">P/As start tracking. Use optional in 2026.</div></div></div>
+      <div class="msr"><div class="msd">29 Jul</div><div class="msdot pen"></div><div><div class="mt">Summaries of Programs'/Accelerators' reviews of ongoing work in terms of strategic alignment and performance completed and shared</div></div></div>
+      <div class="msr"><div class="msd">30 Sep</div><div class="msdot pen"></div><div><div class="mt">Performance data snapshot to GST/GLT</div><div class="md">For W1 2027 allocation decisions.</div></div></div>
+    </div>
+  </div>
+
+  <div id="panel-req" class="panel">
+    <div class="mvp-box">
+      <div class="mvp-label">What the MVP delivers — July 2026</div>
+      <div class="mvp-text">The Progress Tracking Solution is an OCS tool that enables Programs and Accelerators to capture and track evidence of progress against their Theory of Change and PORB deliverables in real time. The MVP — live in July 2026 — provides a shared core: evidence submission mapped to deliverables, AI-assisted screening with a human validation gate, and progress report generation and data export. Use is optional in 2026.</div>
+    </div>
+
+    <div class="stitle">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0F6E56" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      Core MVP features
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card">
+        <div class="feat-title">Evidence capture against ToC &amp; PORB</div>
+        <div class="feat-desc">Submit evidence mapped directly to Theory of Change nodes and PORB deliverables. Drag-and-drop interface.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-title">AI screening with human validation gate</div>
+        <div class="feat-desc">AI assesses submitted evidence against the relevant deliverable. A person reviews and validates before it is accepted.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-title">Progress report generation &amp; data export</div>
+        <div class="feat-desc">Generate progress reports and export data in formats P/As need, including a PRMS on-ramp for pre-population of results reporting.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-title">Standardised core with P/A-specific room</div>
+        <div class="feat-desc">All P/As share the same core. Bespoke features for specific P/A needs sit on top of it, agreed through the co-design process.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-title">Real-time tracking</div>
+        <div class="feat-desc">Evidence can be submitted as it happens — not only at reporting deadlines. Progress is visible in real time.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-title">Performance data for 30 Sep GST/GLT snapshot</div>
+        <div class="feat-desc">The tool will produce the P/A performance data needed for the GST/GLT snapshot as of 30 September 2026, feeding W1 2027 allocation decisions.</div>
+      </div>
+    </div>
+
+    <div class="stitle">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#854F0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Features requested during co-design
+    </div>
+    <div style="font-size:12px;color:var(--text-secondary);margin-bottom:.75rem;line-height:1.6;">The following features have been requested by P/As and Centers during the co-design process. They are under consideration for development after the July MVP. Have a request? Raise it in a co-design session or email <a href="mailto:performanceandresults@cgiar.org" style="color:var(--green);">performanceandresults@cgiar.org</a>.</div>
+    <div class="req-list">
+      <div class="req-hdr"><div>Feature</div><div>Status</div></div>
+      <div class="req-row">
+        <div><div class="req-title">Automated follow-up reminders to KPI owners</div><div class="req-desc">Automated reminders sent to the named KPI contact person when an update is overdue, at an interval chosen by the P/A.</div></div>
+        <div><span class="badge b-pending">Pending</span></div>
+      </div>
+      <div class="req-row">
+        <div><div class="req-title">Program-Level Outcomes incorporated into tracking</div><div class="req-desc">Tracking against Program-Level Outcomes in addition to KPIs and PORB deliverables.</div></div>
+        <div><span class="badge b-pending">Pending</span></div>
+      </div>
+      <div class="req-row">
+        <div><div class="req-title">API connections to existing P/A systems</div><div class="req-desc">Connecting to mature tracking systems that some P/As already have in place, rather than replacing them.</div></div>
+        <div><span class="badge b-pending">Pending</span></div>
+      </div>
+      <div class="req-row">
+        <div><div class="req-title">Stage-gating and pre-condition tracking</div><div class="req-desc">Tracking salient pre-conditions and stage-gating milestones that must be in place before a KPI can tick over.</div></div>
+        <div><span class="badge b-pending">Pending</span></div>
+      </div>
+      <div class="req-row">
+        <div><div class="req-title">Aggregate progress views by Center</div><div class="req-desc">View which Centers are contributing to which deliverables and how they are tracking, aggregated at P/A level.</div></div>
+        <div><span class="badge b-pending">Pending</span></div>
+      </div>
+      <div class="req-row">
+        <div><div class="req-title">Voice input for evidence submission</div><div class="req-desc">Ability to speak rather than type when submitting evidence or adding context to an upload.</div></div>
+        <div><span class="badge b-pending">Pending</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script>
+function go(id, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-' + id).classList.add('active');
+}
+</script>
+</body>
+</html>
